@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free URL encoder and decoder. Encode and decode URLs and query parameters.">
+    <title>URL Encoder/Decoder - DevTools Suite</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>🔗 URL Encoder/Decoder</h1>
+            <p class="tagline">Encode and decode URLs and query parameters</p>
+        </div>
+    </header>
+
+    <main class="tool-container">
+        <a href="../index.html" class="back-link">← Back to all tools</a>
+
+        <div class="tool-box">
+            <h2>URL Tool</h2>
+
+            <div class="input-group">
+                <label for="input">Input Text or URL</label>
+                <textarea id="input" placeholder="Enter URL or text to encode/decode"></textarea>
+            </div>
+
+            <div class="button-group">
+                <button onclick="encodeURL()">Encode URL</button>
+                <button onclick="decodeURL()" class="secondary">Decode URL</button>
+                <button onclick="copyOutput()" class="secondary">Copy Output</button>
+                <button onclick="clearAll()" class="secondary">Clear</button>
+            </div>
+
+            <div class="output" id="output">
+                <pre id="outputText">Output will appear here...</pre>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 DevTools Suite. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        function encodeURL() {
+            const input = document.getElementById('input').value;
+            const output = document.getElementById('outputText');
+            
+            if (!input) {
+                output.textContent = 'Please enter text or URL to encode.';
+                output.className = 'error';
+                return;
+            }
+
+            try {
+                const encoded = encodeURIComponent(input);
+                output.textContent = encoded;
+                output.className = 'success';
+            } catch (error) {
+                output.textContent = `Error encoding: ${error.message}`;
+                output.className = 'error';
+            }
+        }
+
+        function decodeURL() {
+            const input = document.getElementById('input').value.trim();
+            const output = document.getElementById('outputText');
+            
+            if (!input) {
+                output.textContent = 'Please enter encoded URL to decode.';
+                output.className = 'error';
+                return;
+            }
+
+            try {
+                const decoded = decodeURIComponent(input);
+                output.textContent = decoded;
+                output.className = 'success';
+            } catch (error) {
+                output.textContent = `Error decoding: Invalid URL encoding`;
+                output.className = 'error';
+            }
+        }
+
+        function copyOutput() {
+            const output = document.getElementById('outputText').textContent;
+            navigator.clipboard.writeText(output).then(() => {
+                alert('Copied to clipboard!');
+            });
+        }
+
+        function clearAll() {
+            document.getElementById('input').value = '';
+            document.getElementById('outputText').textContent = 'Output will appear here...';
+            document.getElementById('outputText').className = '';
+        }
+    </script>
+</body>
+</html>

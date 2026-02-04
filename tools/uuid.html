@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free UUID (v4) generator. Generate single or bulk UUIDs instantly.">
+    <title>UUID Generator - DevTools Suite</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>🔑 UUID Generator</h1>
+            <p class="tagline">Generate UUIDs (v4) instantly</p>
+        </div>
+    </header>
+
+    <main class="tool-container">
+        <a href="../index.html" class="back-link">← Back to all tools</a>
+
+        <div class="tool-box">
+            <h2>UUID Generator</h2>
+
+            <div class="input-group">
+                <label for="count">Number of UUIDs to generate</label>
+                <input type="number" id="count" value="1" min="1" max="1000" style="width: 200px;">
+            </div>
+
+            <div class="button-group">
+                <button onclick="generateUUIDs()">Generate UUID(s)</button>
+                <button onclick="copyOutput()" class="secondary">Copy All</button>
+                <button onclick="clearOutput()" class="secondary">Clear</button>
+            </div>
+
+            <div class="output" id="output">
+                <pre id="outputText">Click "Generate" to create UUIDs...</pre>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 DevTools Suite. All rights reserved.</p>
+            <p class="disclaimer">UUIDs are generated client-side using crypto.randomUUID().</p>
+        </div>
+    </footer>
+
+    <script>
+        function generateUUID() {
+            return crypto.randomUUID();
+        }
+
+        function generateUUIDs() {
+            const count = parseInt(document.getElementById('count').value) || 1;
+            const output = document.getElementById('outputText');
+            
+            if (count < 1 || count > 1000) {
+                output.textContent = 'Please enter a number between 1 and 1000.';
+                output.className = 'error';
+                return;
+            }
+
+            const uuids = [];
+            for (let i = 0; i < count; i++) {
+                uuids.push(generateUUID());
+            }
+
+            output.textContent = uuids.join('\n');
+            output.className = 'success';
+        }
+
+        function copyOutput() {
+            const output = document.getElementById('outputText').textContent;
+            
+            if (output === 'Click "Generate" to create UUIDs...') {
+                alert('Generate UUIDs first!');
+                return;
+            }
+
+            navigator.clipboard.writeText(output).then(() => {
+                alert('Copied to clipboard!');
+            });
+        }
+
+        function clearOutput() {
+            document.getElementById('outputText').textContent = 'Click "Generate" to create UUIDs...';
+            document.getElementById('outputText').className = '';
+        }
+
+        // Generate one UUID on page load
+        window.addEventListener('load', () => {
+            generateUUIDs();
+        });
+    </script>
+</body>
+</html>

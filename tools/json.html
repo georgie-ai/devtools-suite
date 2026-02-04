@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free JSON formatter and validator. Format, beautify, and validate JSON with syntax highlighting.">
+    <title>JSON Formatter - DevTools Suite</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>{ } JSON Formatter</h1>
+            <p class="tagline">Format, validate, and beautify JSON</p>
+        </div>
+    </header>
+
+    <main class="tool-container">
+        <a href="../index.html" class="back-link">← Back to all tools</a>
+
+        <div class="tool-box">
+            <h2>JSON Input</h2>
+
+            <div class="input-group">
+                <label for="jsonInput">Paste your JSON here</label>
+                <textarea id="jsonInput" placeholder='{"name": "example", "value": 123}'></textarea>
+            </div>
+
+            <div class="button-group">
+                <button onclick="formatJSON()">Format JSON</button>
+                <button onclick="minifyJSON()" class="secondary">Minify JSON</button>
+                <button onclick="validateJSON()" class="secondary">Validate Only</button>
+                <button onclick="copyOutput()" class="secondary">Copy Output</button>
+                <button onclick="clearAll()" class="secondary">Clear</button>
+            </div>
+
+            <div class="input-group">
+                <label for="indent">Indentation</label>
+                <select id="indent" style="width: 200px; padding: 0.5rem; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px;">
+                    <option value="2" selected>2 spaces</option>
+                    <option value="4">4 spaces</option>
+                    <option value="tab">Tab</option>
+                </select>
+            </div>
+
+            <div class="output" id="output">
+                <pre id="outputText">Output will appear here...</pre>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 DevTools Suite. All rights reserved.</p>
+            <p class="disclaimer">All JSON processing happens in your browser. Nothing is sent to our servers.</p>
+        </div>
+    </footer>
+
+    <script>
+        function getIndent() {
+            const indent = document.getElementById('indent').value;
+            return indent === 'tab' ? '\t' : parseInt(indent);
+        }
+
+        function formatJSON() {
+            const input = document.getElementById('jsonInput').value.trim();
+            const output = document.getElementById('outputText');
+            
+            if (!input) {
+                output.textContent = 'Please enter JSON to format.';
+                output.className = 'error';
+                return;
+            }
+
+            try {
+                const parsed = JSON.parse(input);
+                const formatted = JSON.stringify(parsed, null, getIndent());
+                output.textContent = formatted;
+                output.className = 'success';
+            } catch (error) {
+                output.textContent = `Invalid JSON: ${error.message}`;
+                output.className = 'error';
+            }
+        }
+
+        function minifyJSON() {
+            const input = document.getElementById('jsonInput').value.trim();
+            const output = document.getElementById('outputText');
+            
+            if (!input) {
+                output.textContent = 'Please enter JSON to minify.';
+                output.className = 'error';
+                return;
+            }
+
+            try {
+                const parsed = JSON.parse(input);
+                const minified = JSON.stringify(parsed);
+                output.textContent = minified;
+                output.className = 'success';
+            } catch (error) {
+                output.textContent = `Invalid JSON: ${error.message}`;
+                output.className = 'error';
+            }
+        }
+
+        function validateJSON() {
+            const input = document.getElementById('jsonInput').value.trim();
+            const output = document.getElementById('outputText');
+            
+            if (!input) {
+                output.textContent = 'Please enter JSON to validate.';
+                output.className = 'error';
+                return;
+            }
+
+            try {
+                JSON.parse(input);
+                output.textContent = '✅ Valid JSON!';
+                output.className = 'success';
+            } catch (error) {
+                output.textContent = `❌ Invalid JSON:\n${error.message}`;
+                output.className = 'error';
+            }
+        }
+
+        function copyOutput() {
+            const output = document.getElementById('outputText').textContent;
+            navigator.clipboard.writeText(output).then(() => {
+                alert('Copied to clipboard!');
+            });
+        }
+
+        function clearAll() {
+            document.getElementById('jsonInput').value = '';
+            document.getElementById('outputText').textContent = 'Output will appear here...';
+            document.getElementById('outputText').className = '';
+        }
+
+        // Auto-format on paste
+        document.getElementById('jsonInput').addEventListener('paste', () => {
+            setTimeout(formatJSON, 100);
+        });
+    </script>
+</body>
+</html>

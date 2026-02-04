@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free regex tester. Test regular expressions with live matching.">
+    <title>Regex Tester - DevTools Suite</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>📝 Regex Tester</h1>
+            <p class="tagline">Test regular expressions with live matching</p>
+        </div>
+    </header>
+
+    <main class="tool-container">
+        <a href="../index.html" class="back-link">← Back to all tools</a>
+
+        <div class="tool-box">
+            <h2>Regex Tester</h2>
+
+            <div class="input-group">
+                <label for="regex">Regular Expression</label>
+                <input type="text" id="regex" placeholder="^[a-z]+$" value="[a-z]+">
+            </div>
+
+            <div class="input-group">
+                <label for="flags">Flags</label>
+                <div style="display: flex; gap: 1rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem;">
+                        <input type="checkbox" id="flagG" checked> g (global)
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem;">
+                        <input type="checkbox" id="flagI"> i (ignore case)
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem;">
+                        <input type="checkbox" id="flagM"> m (multiline)
+                    </label>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="testString">Test String</label>
+                <textarea id="testString" placeholder="Enter text to test against regex">The quick brown fox jumps over the lazy dog</textarea>
+            </div>
+
+            <div class="button-group">
+                <button onclick="testRegex()">Test Regex</button>
+                <button onclick="clearAll()" class="secondary">Clear</button>
+            </div>
+
+            <div class="output" id="output">
+                <pre id="outputText">Results will appear here...</pre>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 DevTools Suite. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        function getFlags() {
+            let flags = '';
+            if (document.getElementById('flagG').checked) flags += 'g';
+            if (document.getElementById('flagI').checked) flags += 'i';
+            if (document.getElementById('flagM').checked) flags += 'm';
+            return flags;
+        }
+
+        function testRegex() {
+            const regexInput = document.getElementById('regex').value;
+            const testString = document.getElementById('testString').value;
+            const output = document.getElementById('outputText');
+            
+            if (!regexInput) {
+                output.textContent = 'Please enter a regular expression.';
+                output.className = 'error';
+                return;
+            }
+
+            if (!testString) {
+                output.textContent = 'Please enter a test string.';
+                output.className = 'error';
+                return;
+            }
+
+            try {
+                const flags = getFlags();
+                const regex = new RegExp(regexInput, flags);
+                const matches = testString.match(regex);
+                
+                let result = '';
+                
+                if (matches && matches.length > 0) {
+                    result += `✅ ${matches.length} match(es) found:\n\n`;
+                    matches.forEach((match, index) => {
+                        result += `Match ${index + 1}: "${match}"\n`;
+                    });
+                    output.className = 'success';
+                } else {
+                    result = '❌ No matches found.';
+                    output.className = 'error';
+                }
+                
+                output.textContent = result;
+                
+            } catch (error) {
+                output.textContent = `❌ Invalid regex: ${error.message}`;
+                output.className = 'error';
+            }
+        }
+
+        function clearAll() {
+            document.getElementById('regex').value = '';
+            document.getElementById('testString').value = '';
+            document.getElementById('outputText').textContent = 'Results will appear here...';
+            document.getElementById('outputText').className = '';
+        }
+
+        // Auto-test on input
+        document.getElementById('regex').addEventListener('input', testRegex);
+        document.getElementById('testString').addEventListener('input', testRegex);
+        document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+            cb.addEventListener('change', testRegex);
+        });
+
+        // Initial test
+        testRegex();
+    </script>
+</body>
+</html>

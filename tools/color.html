@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free color picker and converter. Convert between HEX, RGB, and HSL.">
+    <title>Color Picker - DevTools Suite</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>🎨 Color Picker & Converter</h1>
+            <p class="tagline">Pick colors and convert between formats</p>
+        </div>
+    </header>
+
+    <main class="tool-container">
+        <a href="../index.html" class="back-link">← Back to all tools</a>
+
+        <div class="tool-box">
+            <h2>Color Picker</h2>
+
+            <div class="input-group">
+                <label for="colorPicker">Pick a Color</label>
+                <input type="color" id="colorPicker" value="#6366f1" style="width: 100%; height: 100px; cursor: pointer; border-radius: 6px;">
+            </div>
+
+            <div class="output" id="output" style="padding: 2rem;">
+                <div id="colorPreview" style="width: 100%; height: 100px; border-radius: 6px; margin-bottom: 1.5rem; background: #6366f1;"></div>
+                
+                <div style="display: grid; gap: 1rem;">
+                    <div>
+                        <strong>HEX:</strong> 
+                        <code id="hexValue" style="color: var(--secondary);">#6366f1</code>
+                        <button onclick="copyToClipboard('hexValue')" style="margin-left: 10px; padding: 0.25rem 0.75rem; background: var(--border); color: var(--text); border: none; border-radius: 4px; cursor: pointer;">Copy</button>
+                    </div>
+                    <div>
+                        <strong>RGB:</strong> 
+                        <code id="rgbValue" style="color: var(--secondary);">rgb(99, 102, 241)</code>
+                        <button onclick="copyToClipboard('rgbValue')" style="margin-left: 10px; padding: 0.25rem 0.75rem; background: var(--border); color: var(--text); border: none; border-radius: 4px; cursor: pointer;">Copy</button>
+                    </div>
+                    <div>
+                        <strong>HSL:</strong> 
+                        <code id="hslValue" style="color: var(--secondary);">hsl(239, 84%, 67%)</code>
+                        <button onclick="copyToClipboard('hslValue')" style="margin-left: 10px; padding: 0.25rem 0.75rem; background: var(--border); color: var(--text); border: none; border-radius: 4px; cursor: pointer;">Copy</button>
+                    </div>
+                </div>
+            </div>
+
+            <h2 style="margin-top: 3rem;">Manual Input</h2>
+            
+            <div class="input-group">
+                <label for="hexInput">Enter HEX, RGB, or HSL</label>
+                <input type="text" id="hexInput" placeholder="#6366f1 or rgb(99, 102, 241) or hsl(239, 84%, 67%)">
+            </div>
+
+            <div class="button-group">
+                <button onclick="convertColor()">Convert Color</button>
+                <button onclick="generateRandom()" class="secondary">Random Color</button>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 DevTools Suite. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+
+        function rgbToHsl(r, g, b) {
+            r /= 255;
+            g /= 255;
+            b /= 255;
+            
+            const max = Math.max(r, g, b);
+            const min = Math.min(r, g, b);
+            let h, s, l = (max + min) / 2;
+
+            if (max === min) {
+                h = s = 0;
+            } else {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                
+                switch (max) {
+                    case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+                    case g: h = ((b - r) / d + 2) / 6; break;
+                    case b: h = ((r - g) / d + 4) / 6; break;
+                }
+            }
+
+            return {
+                h: Math.round(h * 360),
+                s: Math.round(s * 100),
+                l: Math.round(l * 100)
+            };
+        }
+
+        function updateColors(hex) {
+            const rgb = hexToRgb(hex);
+            if (!rgb) return;
+
+            const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+
+            document.getElementById('colorPreview').style.background = hex;
+            document.getElementById('hexValue').textContent = hex.toUpperCase();
+            document.getElementById('rgbValue').textContent = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+            document.getElementById('hslValue').textContent = `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`;
+        }
+
+        document.getElementById('colorPicker').addEventListener('input', (e) => {
+            updateColors(e.target.value);
+        });
+
+        function convertColor() {
+            const input = document.getElementById('hexInput').value.trim();
+            
+            // Try to parse as HEX
+            if (input.match(/^#?[0-9A-F]{6}$/i)) {
+                const hex = input.startsWith('#') ? input : '#' + input;
+                document.getElementById('colorPicker').value = hex;
+                updateColors(hex);
+            } else {
+                alert('Please enter a valid HEX color (e.g., #6366f1)');
+            }
+        }
+
+        function generateRandom() {
+            const randomColor = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+            document.getElementById('colorPicker').value = randomColor;
+            updateColors(randomColor);
+        }
+
+        function copyToClipboard(elementId) {
+            const text = document.getElementById(elementId).textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Copied: ' + text);
+            });
+        }
+
+        // Initialize
+        updateColors('#6366f1');
+    </script>
+</body>
+</html>

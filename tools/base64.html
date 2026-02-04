@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free Base64 encoder and decoder. Encode and decode Base64 strings instantly.">
+    <title>Base64 Encoder/Decoder - DevTools Suite</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>🔐 Base64 Encoder/Decoder</h1>
+            <p class="tagline">Encode and decode Base64 strings</p>
+        </div>
+    </header>
+
+    <main class="tool-container">
+        <a href="../index.html" class="back-link">← Back to all tools</a>
+
+        <div class="tool-box">
+            <h2>Base64 Tool</h2>
+
+            <div class="input-group">
+                <label for="input">Input Text</label>
+                <textarea id="input" placeholder="Enter text to encode or Base64 to decode"></textarea>
+            </div>
+
+            <div class="button-group">
+                <button onclick="encode()">Encode to Base64</button>
+                <button onclick="decode()" class="secondary">Decode from Base64</button>
+                <button onclick="copyOutput()" class="secondary">Copy Output</button>
+                <button onclick="clearAll()" class="secondary">Clear</button>
+            </div>
+
+            <div class="output" id="output">
+                <pre id="outputText">Output will appear here...</pre>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 DevTools Suite. All rights reserved.</p>
+            <p class="disclaimer">All encoding/decoding happens in your browser.</p>
+        </div>
+    </footer>
+
+    <script>
+        function encode() {
+            const input = document.getElementById('input').value;
+            const output = document.getElementById('outputText');
+            
+            if (!input) {
+                output.textContent = 'Please enter text to encode.';
+                output.className = 'error';
+                return;
+            }
+
+            try {
+                const encoded = btoa(unescape(encodeURIComponent(input)));
+                output.textContent = encoded;
+                output.className = 'success';
+            } catch (error) {
+                output.textContent = `Error encoding: ${error.message}`;
+                output.className = 'error';
+            }
+        }
+
+        function decode() {
+            const input = document.getElementById('input').value.trim();
+            const output = document.getElementById('outputText');
+            
+            if (!input) {
+                output.textContent = 'Please enter Base64 to decode.';
+                output.className = 'error';
+                return;
+            }
+
+            try {
+                const decoded = decodeURIComponent(escape(atob(input)));
+                output.textContent = decoded;
+                output.className = 'success';
+            } catch (error) {
+                output.textContent = `Error decoding: Invalid Base64 string`;
+                output.className = 'error';
+            }
+        }
+
+        function copyOutput() {
+            const output = document.getElementById('outputText').textContent;
+            navigator.clipboard.writeText(output).then(() => {
+                alert('Copied to clipboard!');
+            });
+        }
+
+        function clearAll() {
+            document.getElementById('input').value = '';
+            document.getElementById('outputText').textContent = 'Output will appear here...';
+            document.getElementById('outputText').className = '';
+        }
+    </script>
+</body>
+</html>
